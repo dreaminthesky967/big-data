@@ -1,0 +1,5 @@
+column,variable,n,mean,std,min,q1,median,q3,max,iqr,skewness,kurtosis
+weekly_self_study_hours,Waktu Belajar Mandiri (Jam/Minggu),1000000,15.03,6.9,0.0,10.3,15.0,19.7,40.0,9.4,0.092,-0.221
+attendance_percentage,Persentase Kehadiran (%),1000000,84.71,9.42,50.0,78.3,85.0,91.8,100.0,13.5,-0.294,-0.372
+class_participation,Partisipasi Kelas (0-10),1000000,5.99,1.96,0.0,4.7,6.0,7.3,10.0,2.6,-0.11,-0.295
+total_score,Nilai Akhir Siswa (0-100),1000000,84.28,15.43,9.4,73.9,87.5,100.0,100.0,26.1,-0.816,-0.117

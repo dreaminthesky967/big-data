@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta
+      name="description"
+      content="Dashboard Analitik Performa Akademik Siswa berbasis Big Data Analytics (Pola ELTE & RBAC Role Admin Terpisah) — Kelompok 8 Sistem Komputer UNSRI 2026."
+    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Analitik Performa Akademik — Kelompok 8 SK UNSRI</title>
+  </head>
+  <body>
+    <!-- Layar Pemuatan Ringkas -->
+    <div id="app-loading" class="loading-screen" role="status" aria-live="polite">
+      <div id="loading-spinner" class="spinner"></div>
+      <div id="loading-message" class="loading-title">Memuat data…</div>
+    </div>
+
+    <!-- Shell Utama Bergaya `admincn` (Sidebar + SidebarInset + Mobile Bottom Nav) -->
+    <div id="app-layout" class="acn-shell hidden">
+      <div id="sidebar-backdrop" class="sidebar-backdrop hidden"></div>
+      <div id="slicer-backdrop" class="slicer-backdrop hidden"></div>
+
+      <!-- SIDEBAR KIRI KOLAPSIBEL / MOBILE DRAWER -->
+      <aside id="app-sidebar" class="acn-sidebar" aria-label="Navigasi Utama">
+        <div class="sidebar-header">
+          <div class="brand-mark">K8</div>
+          <div class="brand-meta">
+            <div class="brand-title">Kelompok 8 • Analytics</div>
+            <div class="brand-sub">Sistem Komputer UNSRI</div>
+          </div>
+          <button
+            id="btn-close-sidebar-mobile"
+            type="button"
+            class="acn-btn acn-btn-ghost acn-btn-icon show-mobile-drawer-only"
+            aria-label="Tutup Navigasi"
+          >
+            <span id="icon-close-sidebar-mob"></span>
+          </button>
+        </div>
+
+        <div class="sidebar-content">
+          <div>
+            <div class="sidebar-group-label">Dashboard &amp; Analitik</div>
+            <div class="sidebar-menu">
+              <button type="button" class="nav-item-btn active" data-route="overview">
+                <span id="icon-nav-overview" class="nav-icon"></span>
+                <span class="nav-label">Ikhtisar Performa</span>
+                <span class="nav-badge">RM 4</span>
+              </button>
+              <button type="button" class="nav-item-btn" data-route="charts">
+                <span id="icon-nav-charts" class="nav-icon"></span>
+                <span class="nav-label">Eksplorasi Grafik</span>
+                <span class="nav-badge">RM 2–3</span>
+              </button>
+              <button type="button" class="nav-item-btn" data-route="statistics">
+                <span id="icon-nav-stats" class="nav-icon"></span>
+                <span class="nav-label">Kualitas &amp; Statistik</span>
+                <span class="nav-badge">RM 1–3</span>
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <div class="sidebar-group-label">Administrasi (Role Admin)</div>
+            <div class="sidebar-menu">
+              <button type="button" class="nav-item-btn" data-route="admin-logs">
+                <span id="icon-nav-logs" class="nav-icon"></span>
+                <span class="nav-label">Log Audit &amp; Aktivitas</span>
+                <span class="nav-badge admin-lock-badge">Terkunci</span>
+              </button>
+              <button type="button" class="nav-item-btn" data-route="admin-security">
+                <span id="icon-nav-security" class="nav-icon"></span>
+                <span class="nav-label">Keamanan &amp; Isolasi API</span>
+                <span class="nav-badge admin-lock-badge">Terkunci</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="sidebar-footer">
+          <div class="sidebar-role-card">
+            <div>
+              <div id="sidebar-role-title" class="cell-primary">Pengunjung Akademik</div>
+              <div id="sidebar-role-sub" class="cell-sub">Mode Publik (Viewer)</div>
+            </div>
+            <button id="btn-sidebar-role-action" type="button" class="acn-btn acn-btn-outline acn-btn-sm w-full">
+              <span id="icon-sidebar-role"></span>
+              <span id="label-sidebar-role">Login Admin</span>
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- AREA UTAMA KANAN (SIDEBAR INSET) -->
+      <div class="acn-inset">
+        <!-- STICKY TOP HEADER -->
+        <header class="acn-header">
+          <div class="header-inner">
+            <div class="header-left">
+              <button
+                id="btn-sidebar-trigger"
+                type="button"
+                class="acn-btn acn-btn-ghost acn-btn-icon"
+                title="Buka / Lipat Navigasi"
+                aria-label="Buka atau Lipat Navigasi"
+              >
+                <span id="icon-sidebar-trigger"></span>
+              </button>
+              <span class="v-sep hide-xs"></span>
+              <nav class="breadcrumb" aria-label="Breadcrumb">
+                <span id="breadcrumb-group" class="breadcrumb-muted hide-xs">Dashboard</span>
+                <span class="breadcrumb-muted hide-xs">/</span>
+                <span id="breadcrumb-page" class="breadcrumb-current">Ikhtisar Performa</span>
+              </nav>
+            </div>
+
+            <div class="header-right">
+              <span id="header-role-chip" class="acn-badge acn-badge-outline hide-xs">Viewer</span>
+
+              <button id="btn-toggle-slicer" type="button" class="acn-btn acn-btn-outline acn-btn-sm" title="Buka atau tutup filter data">
+                <span id="icon-filter-btn"></span>
+                <span class="hide-xs">Filter Slicer</span>
+                <span id="slicer-active-count" class="acn-badge acn-badge-soft hidden">0</span>
+              </button>
+
+              <!-- Dropdown Ekspor CSV -->
+              <div class="dropdown-wrap">
+                <button id="btn-export-dropdown" type="button" class="acn-btn acn-btn-outline acn-btn-sm" title="Unduh laporan data dalam format CSV">
+                  <span id="icon-export-btn"></span>
+                  <span class="hide-xs">Ekspor</span>
+                </button>
+                <div id="export-dropdown-menu" class="acn-dropdown-menu hidden">
+                  <button id="btn-export-slice" type="button" class="dropdown-item">
+                    <span>Unduh CSV Filter Aktif</span>
+                  </button>
+                  <button id="btn-export-cube" type="button" class="dropdown-item">
+                    <span>Unduh BI Cube (335 Segmen)</span>
+                  </button>
+                </div>
+              </div>
+
+              <button
+                id="btn-theme-toggle"
+                type="button"
+                class="acn-btn acn-btn-ghost acn-btn-icon"
+                title="Ganti Tema Terang / Gelap"
+                aria-label="Ganti Tema Terang atau Gelap"
+              >
+                <span id="icon-theme-btn"></span>
+              </button>
+
+              <!-- Profile Dropdown -->
+              <div class="dropdown-wrap">
+                <button id="btn-profile-dropdown" type="button" class="avatar-trigger" title="Profil &amp; Akses Akun" aria-label="Menu Profil dan Akses Akun">
+                  <span id="profile-initials">VP</span>
+                  <span class="status-dot"></span>
+                </button>
+                <div id="profile-dropdown-menu" class="acn-dropdown-menu hidden">
+                  <div class="dropdown-profile-head">
+                    <div class="acn-avatar-sm" id="profile-dropdown-initials">VP</div>
+                    <div>
+                      <div id="profile-name" class="cell-primary">Pengunjung Akademik</div>
+                      <div id="profile-role-sub" class="cell-sub">Viewer (Publik)</div>
+                    </div>
+                  </div>
+                  <div class="dropdown-sep"></div>
+                  <button id="menu-item-login-admin" type="button" class="dropdown-item">
+                    <span id="icon-menu-login"></span>
+                    <span>Login Admin</span>
+                  </button>
+                  <button id="menu-item-open-logs" type="button" class="dropdown-item hidden">
+                    <span id="icon-menu-logs"></span>
+                    <span>Log Audit Admin</span>
+                  </button>
+                  <button id="menu-item-logout-admin" type="button" class="dropdown-item dropdown-item-danger hidden">
+                    <span id="icon-menu-logout"></span>
+                    <span>Keluar Admin</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <!-- PANEL FILTER SLICER (INLINE DI DESKTOP, BOTTOM-SHEET DI MOBILE) -->
+        <section id="global-slicer-panel" class="slicer-strip" aria-label="Filter Multi-Dimensi">
+          <div class="slicer-sheet-head show-mobile-sheet-only">
+            <div>
+              <div class="sheet-grabber"></div>
+              <strong style="font-size: 0.95rem">Filter Slicer Multi-Dimensi</strong>
+              <p class="card-desc" style="margin-top: 2px">Pilih kategori untuk menyaring grafik dan ringkasan secara otomatis.</p>
+            </div>
+            <button id="btn-close-slicer-sheet" type="button" class="acn-btn acn-btn-ghost acn-btn-icon" aria-label="Tutup Filter">
+              <span id="icon-close-slicer-mob"></span>
+            </button>
+          </div>
+          <div class="slicer-inner">
+            <div class="form-field">
+              <label for="filter-grade">Kategori Nilai (Grade)</label>
+              <select id="filter-grade" class="acn-select"></select>
+            </div>
+            <div class="form-field">
+              <label for="filter-attendance">Kelompok Kehadiran</label>
+              <select id="filter-attendance" class="acn-select"></select>
+            </div>
+            <div class="form-field">
+              <label for="filter-participation">Partisipasi Kelas</label>
+              <select id="filter-participation" class="acn-select"></select>
+            </div>
+            <div class="form-field">
+              <label for="filter-study">Jam Belajar Mandiri</label>
+              <select id="filter-study" class="acn-select"></select>
+            </div>
+            <div class="slicer-btn-row">
+              <button id="btn-reset-filters" type="button" class="acn-btn acn-btn-outline" title="Kembalikan seluruh filter ke semua siswa">
+                Reset
+              </button>
+              <button id="btn-apply-mobile-slicer" type="button" class="acn-btn acn-btn-primary show-mobile-sheet-only">
+                Terapkan Filter
+              </button>
+            </div>
+          </div>
+          <div class="slicer-helper-bar hide-xs">
+            Saring seluruh angka KPI, grafik, dan tabel segmen secara langsung berdasarkan 4 dimensi belajar di atas.
+          </div>
+        </section>
+
+        <!-- KONTEN UTAMA -->
+        <main class="acn-main">
+          <!-- Baris Chip Filter Aktif (Sentuh untuk hapus cepat di Mobile & Desktop) -->
+          <div id="mobile-active-chips" class="active-chips-bar hidden"></div>
+
+          <!-- VIEW 1: IKHTISAR PERFORMA BENTO -->
+          <section id="view-overview" class="route-view bento-stack">
+            <div class="page-intro">
+              <div>
+                <h1 class="page-title">Ikhtisar Performa Akademik</h1>
+                <p class="page-desc">
+                  Ringkasan utama dari 1.000.000 data siswa yang telah dibersihkan dan diverifikasi. Gunakan Filter Slicer di atas untuk membedah performa per kelompok secara langsung.
+                </p>
+              </div>
+              <span class="acn-badge acn-badge-soft">Dataset N = 1.000.000</span>
+            </div>
+
+            <div class="stats-row-3">
+              <article class="acn-card">
+                <div class="stat-top-line">
+                  <div id="icon-stat-students" class="acn-icon-box"></div>
+                  <span id="stat-val-students" class="stat-big-val">1.000.000</span>
+                </div>
+                <div>
+                  <div class="stat-title">Populasi Siswa Tervalidasi</div>
+                  <p class="stat-meta" style="margin: 4px 0 0">
+                    <span id="stat-change-students" class="font-medium">100%</span>
+                    <span id="stat-desc-students" class="text-muted">populasi penuh (0 missing)</span>
+                  </p>
+                  <p class="stat-helper">Total siswa yang sesuai filter aktif dengan kelengkapan data 100%.</p>
+                </div>
+              </article>
+
+              <article class="acn-card">
+                <div class="stat-top-line">
+                  <div id="icon-stat-score" class="acn-icon-box"></div>
+                  <span id="stat-val-score" class="stat-big-val">84.28</span>
+                </div>
+                <div>
+                  <div class="stat-title">Rata-rata Nilai Akhir</div>
+                  <p class="stat-meta" style="margin: 4px 0 0">
+                    <span id="stat-change-score" class="font-medium">Med 87.5</span>
+                    <span id="stat-desc-score" class="text-muted">• Std Dev 15.43</span>
+                  </p>
+                  <p class="stat-helper">Skor akhir skala 0–100 disertai nilai tengah (median) dan tingkat sebaran skor.</p>
+                </div>
+              </article>
+
+              <article class="acn-card">
+                <div class="stat-top-line">
+                  <div id="icon-stat-corr" class="acn-icon-box"></div>
+                  <span id="stat-val-corr" class="stat-big-val">+0.8122</span>
+                </div>
+                <div>
+                  <div class="stat-title">Korelasi Pearson (r) Belajar</div>
+                  <p class="stat-meta" style="margin: 4px 0 0">
+                    <span id="stat-change-corr" class="font-medium">R² 66.0%</span>
+                    <span id="stat-desc-corr" class="text-muted">korelasi belajar mandiri</span>
+                  </p>
+                  <p class="stat-helper">Mengukur kekuatan hubungan linier jam belajar mandiri terhadap capaian nilai akhir.</p>
+                </div>
+              </article>
+            </div>
+
+            <div class="bento-asymmetric-grid">
+              <div class="bento-left-stack">
+                <article class="acn-card">
+                  <div class="card-head-between">
+                    <div>
+                      <h2 class="card-title">Ringkasan Aktivitas Belajar</h2>
+                      <p class="card-desc">Rata-rata durasi belajar &amp; kehadiran beserta grafik mini tren nilai lintas kelompok</p>
+                    </div>
+                    <span class="acn-badge acn-badge-soft">RM 2 &amp; 3</span>
+                  </div>
+                  <div class="h-sep"></div>
+                  <div class="spark-row">
+                    <div>
+                      <div class="spark-label">Rata-rata Belajar Mandiri (Mingguan)</div>
+                      <div id="insight-study-val" class="spark-val">15.03 Jam</div>
+                      <div class="cell-sub">Batang menunjukkan kenaikan nilai per durasi belajar</div>
+                    </div>
+                    <div id="spark-study-bars" class="spark-bars" title="Tren kenaikan nilai lintas kelompok jam belajar"></div>
+                  </div>
+                  <div class="spark-row">
+                    <div>
+                      <div class="spark-label">Rata-rata Tingkat Kehadiran</div>
+                      <div id="insight-att-val" class="spark-val">84.71%</div>
+                      <div class="cell-sub">Batang menunjukkan stabilitas nilai lintas kehadiran</div>
+                    </div>
+                    <div id="spark-att-bars" class="spark-bars" title="Stabilitas nilai lintas tingkat kehadiran"></div>
+                  </div>
+                </article>
+
+                <article class="acn-card" style="flex: 1">
+                  <div class="card-head-between">
+                    <div>
+                      <h2 class="card-title">Distribusi Capaian Akademik</h2>
+                      <p class="card-desc">Komposisi siswa pada tiap jenjang nilai (Grade A sampai D/F)</p>
+                    </div>
+                    <span class="acn-badge acn-badge-outline">Grade A–F</span>
+                  </div>
+                  <div>
+                    <div style="display: flex; align-items: center; gap: 8px">
+                      <span id="bento-top-ab-pct" class="stat-big-val">80.68%</span>
+                      <span style="display: inline-flex; align-items: center; gap: 2px; font-size: 0.8rem">
+                        <span id="icon-bento-up"></span>
+                        <span>Unggul</span>
+                      </span>
+                    </div>
+                    <div class="card-desc">Proporsi gabungan siswa peraih Grade A &amp; Grade B dari segmen aktif</div>
+                  </div>
+                  <div id="bento-grade-progress-list" class="grade-prog-list"></div>
+                </article>
+              </div>
+
+              <article class="acn-card" style="justify-content: space-between">
+                <div class="metrics-split-5">
+                  <div class="metrics-left-col">
+                    <div>
+                      <h2 class="card-title">Metrik Performa Akademik</h2>
+                      <p class="card-desc">Ringkasan sebaran skor, keaktifan kelas, dan jumlah data ekstrem berdasarkan filter aktif</p>
+                    </div>
+                    <div class="org-identity">
+                      <div class="brand-mark">K8</div>
+                      <div>
+                        <div class="cell-primary" style="font-size: 0.95rem">Kelompok 8 • Sistem Komputer UNSRI</div>
+                        <div class="cell-sub">Pengampu: Danny Matthew Saputra, S.T., M.Sc.</div>
+                      </div>
+                    </div>
+
+                    <div class="submetrics-2x2">
+                      <div class="submetric-card" title="Nilai tengah yang membagi 50% skor terendah dan 50% tertinggi">
+                        <div id="icon-sub-median" class="acn-icon-box"></div>
+                        <div>
+                          <div class="cell-sub">Median Nilai Akhir</div>
+                          <div id="submetric-median" class="cell-primary">87.50 / 100</div>
+                          <div class="metric-note">Titik tengah sebaran skor</div>
+                        </div>
+                      </div>
+                      <div class="submetric-card" title="Rata-rata skor keaktifan partisipasi siswa di kelas pada skala 0–10">
+                        <div id="icon-sub-part" class="acn-icon-box"></div>
+                        <div>
+                          <div class="cell-sub">Partisipasi Kelas</div>
+                          <div id="submetric-part" class="cell-primary">5.99 / 10</div>
+                          <div class="metric-note">Rata-rata skala 0–10</div>
+                        </div>
+                      </div>
+                      <div class="submetric-card" title="Nilai terendah hingga nilai tertinggi aktual pada segmen terpilih">
+                        <div id="icon-sub-range" class="acn-icon-box"></div>
+                        <div>
+                          <div class="cell-sub">Rentang Skor Aktual</div>
+                          <div id="submetric-range" class="cell-primary">9.4 – 100.0</div>
+                          <div class="metric-note">Skor minimum – maksimum</div>
+                        </div>
+                      </div>
+                      <div class="submetric-card" title="Jumlah siswa dengan skor di luar pagar statistik 1,5 × IQR">
+                        <div id="icon-sub-iqr" class="acn-icon-box"></div>
+                        <div>
+                          <div class="cell-sub">Titik Ekstrem IQR</div>
+                          <div id="submetric-iqr" class="cell-primary">13.950 (1.40%)</div>
+                          <div class="metric-note">Di luar pagar 1,5 &times; IQR</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="acn-subcard" style="justify-content: space-between">
+                    <div>
+                      <h3 class="card-title" style="font-size: 0.95rem">Proporsi Kategori Nilai</h3>
+                      <p class="card-desc">Arahkan kursor pada cincin untuk rincian jumlah siswa</p>
+                    </div>
+                    <div class="bento-donut-wrap">
+                      <canvas id="bento-donut-canvas"></canvas>
+                    </div>
+                    <div class="card-head-between" style="align-items: center">
+                      <span class="cell-primary">Dominasi Grade A</span>
+                      <span id="bento-grade-a-share" class="stat-big-val" style="font-size: 1.25rem">54.86%</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="acn-subcard">
+                  <div class="cohort-strip-grid">
+                    <div>
+                      <div class="cell-primary">Determinasi Belajar (R²)</div>
+                      <div id="bento-r2-big" class="cohort-big-pct">66%</div>
+                      <div class="cell-sub">Varians nilai yang dijelaskan jam belajar</div>
+                    </div>
+                    <div>
+                      <div class="cell-primary">Interpretasi Asosiasi Aktivitas Belajar</div>
+                      <p id="bento-r2-desc" class="card-desc" style="margin: 4px 0 6px">
+                        Waktu belajar mandiri mingguan berkorelasi positif sangat kuat terhadap nilai akhir (r = 0,8122; ρ = 0,8450), sedangkan kehadiran dan partisipasi kelas bersifat merata lintas kelompok.
+                      </p>
+                      <div id="bento-r2-pills" class="cohort-pills-row"></div>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            </div>
+
+            <div class="grid-2-col">
+              <article class="acn-card">
+                <div class="card-head-between">
+                  <div>
+                    <h2 class="card-title">Waktu Belajar Mandiri vs Nilai Akhir</h2>
+                    <p class="card-desc">
+                      Tiap titik mewakili sampel siswa teranonimisasi. Garis putus-putus adalah tren regresi linier (OLS), sedangkan garis solid menunjukkan rata-rata aktual per jam belajar.
+                    </p>
+                  </div>
+                  <span class="acn-badge acn-badge-outline">RM 3</span>
+                </div>
+                <div class="chart-canvas-md">
+                  <canvas id="bento-scatter-canvas"></canvas>
+                </div>
+              </article>
+
+              <article class="acn-card">
+                <div class="card-head-between">
+                  <div>
+                    <h2 class="card-title">Distribusi Frekuensi Nilai Akhir Siswa</h2>
+                    <p class="card-desc">
+                      Menampilkan sebaran jumlah siswa pada rentang skor 0–100. Garis vertikal menandai posisi Mean (rata-rata) dan Median (nilai tengah) segmen aktif.
+                    </p>
+                  </div>
+                  <span class="acn-badge acn-badge-outline">RM 2</span>
+                </div>
+                <div class="chart-canvas-md">
+                  <canvas id="bento-histogram-canvas"></canvas>
+                </div>
+              </article>
+            </div>
+
+            <!-- Tabel Segmen OLAP (Otomatis beralih ke mode Kartu pada Mobile < 640px) -->
+            <article class="acn-card acn-card-flush">
+              <div class="datatable-toolbar">
+                <div>
+                  <h2 class="card-title">Tabel Eksplorasi Segmen OLAP Terkurasi</h2>
+                  <p class="card-desc">
+                    335 kombinasi multi-dimensi hasil agregasi 1.000.000 siswa. Klik tombol &ldquo;Fokus&rdquo; pada baris mana pun untuk langsung memfilter seluruh dashboard ke segmen tersebut.
+                  </p>
+                </div>
+                <div class="search-box">
+                  <span id="icon-seg-search" class="search-icon"></span>
+                  <input
+                    id="segment-table-search"
+                    type="search"
+                    class="acn-input"
+                    placeholder="Cari Grade, Kehadiran, Jam Belajar…"
+                  />
+                </div>
+              </div>
+              <div class="table-scroll">
+                <table class="acn-table mobile-card-table">
+                  <thead>
+                    <tr>
+                      <th>Segmen Grade &amp; Belajar</th>
+                      <th>Kehadiran</th>
+                      <th>Partisipasi</th>
+                      <th class="num-col">Jumlah Siswa</th>
+                      <th class="num-col">Mean Nilai</th>
+                      <th class="num-col">Rata-rata Aktivitas</th>
+                      <th class="num-col">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="segment-datatable-tbody"></tbody>
+                </table>
+              </div>
+              <div class="datatable-footer">
+                <span id="segment-table-info">-</span>
+                <div id="segment-table-pager" class="pager-controls"></div>
+              </div>
+            </article>
+          </section>
+
+          <!-- VIEW 2: STUDIO EKSPLORASI 6 GRAFIK LENGKAP -->
+          <section id="view-charts" class="route-view bento-stack hidden">
+            <div class="page-intro">
+              <div>
+                <h1 class="page-title">Eksplorasi Grafik Interaktif</h1>
+                <p class="page-desc">
+                  Enam visualisasi utama untuk membaca bentuk distribusi nilai akhir, komposisi grade, serta perbandingan pengaruh jam belajar mandiri, kehadiran, dan partisipasi kelas.
+                </p>
+              </div>
+              <span class="acn-badge acn-badge-soft">6 Visualisasi • RM 2 &amp; 3</span>
+            </div>
+
+            <div class="grid-2-col">
+              <article class="acn-card">
+                <div class="card-head-between">
+                  <div>
+                    <h2 class="card-title">Distribusi Nilai Akhir (Histogram)</h2>
+                    <p class="card-desc">Sebaran frekuensi skor 0–100 dengan garis acuan rata-rata (Mean) dan nilai tengah (Median).</p>
+                  </div>
+                  <span class="acn-badge acn-badge-outline">RM 2</span>
+                </div>
+                <div class="chart-canvas-md"><canvas id="chart-histogram"></canvas></div>
+              </article>
+
+              <article class="acn-card">
+                <div class="card-head-between">
+                  <div>
+                    <h2 class="card-title">Proporsi Kategori Nilai (Donut)</h2>
+                    <p class="card-desc">Persentase komposisi siswa di kategori Grade A, B, C, dan D/F pada populasi yang sedang difilter.</p>
+                  </div>
+                  <span class="acn-badge acn-badge-outline">RM 2</span>
+                </div>
+                <div class="chart-canvas-md"><canvas id="chart-donut"></canvas></div>
+              </article>
+            </div>
+
+            <div class="grid-2-col">
+              <article class="acn-card">
+                <div class="card-head-between">
+                  <div>
+                    <h2 class="card-title">Scatter Plot &amp; Tren Regresi Belajar Mandiri</h2>
+                    <p class="card-desc">Hubungan langsung antara durasi belajar per minggu dan nilai akhir, dilengkapi garis regresi OLS dan kurva rata-rata per jam.</p>
+                  </div>
+                  <span id="chart-scatter-r-badge" class="acn-badge acn-badge-soft">r = +0.8122</span>
+                </div>
+                <div class="chart-canvas-lg"><canvas id="chart-scatter"></canvas></div>
+              </article>
+
+              <article class="acn-card">
+                <div class="card-head-between">
+                  <div>
+                    <h2 class="card-title">Progresi Nilai per Kelompok Jam Belajar</h2>
+                    <p class="card-desc">
+                      Lonjakan rata-rata nilai secara konsisten seiring bertambahnya durasi belajar mingguan, dari 0–5 jam (55,99) hingga &gt; 20 jam (98,59).
+                    </p>
+                  </div>
+                  <span class="acn-badge acn-badge-ok">p &lt; 0,0001</span>
+                </div>
+                <div class="chart-canvas-lg"><canvas id="chart-study-groups"></canvas></div>
+              </article>
+            </div>
+
+            <div class="grid-2-col">
+              <article class="acn-card">
+                <div class="card-head-between">
+                  <div>
+                    <h2 class="card-title">Nilai Berdasarkan Kelompok Kehadiran</h2>
+                    <p class="card-desc">Perbandingan rata-rata nilai akhir lintas rentang persentase kehadiran untuk menilai kestabilan performa kelas.</p>
+                  </div>
+                  <span class="acn-badge acn-badge-outline">RM 3</span>
+                </div>
+                <div class="chart-canvas-md"><canvas id="chart-attendance"></canvas></div>
+              </article>
+
+              <article class="acn-card">
+                <div class="card-head-between">
+                  <div>
+                    <h2 class="card-title">Rata-rata Nilai vs Partisipasi Kelas</h2>
+                    <p class="card-desc">Perbandingan rata-rata skor siswa dari tingkat partisipasi Rendah hingga Sangat Tinggi.</p>
+                  </div>
+                  <span class="acn-badge acn-badge-outline">RM 3</span>
+                </div>
+                <div class="chart-canvas-md"><canvas id="chart-participation"></canvas></div>
+              </article>
+            </div>
+          </section>
+
+          <!-- VIEW 3: KUALITAS DATA & STATISTIK MENDALAM (RM 1 - RM 3) -->
+          <section id="view-statistics" class="route-view bento-stack hidden">
+            <div class="page-intro">
+              <div>
+                <h1 class="page-title">Kualitas Data &amp; Analisis Statistik</h1>
+                <p class="page-desc">
+                  Laporan teknis lengkap yang menjawab Rumusan Masalah 1 hingga 3: audit kebersihan data &amp; deteksi outlier, statistik deskriptif, serta uji korelasi bivariat Pearson dan Spearman.
+                </p>
+              </div>
+              <span class="acn-badge acn-badge-soft">RM 1 – RM 3</span>
+            </div>
+
+            <article class="acn-card">
+              <div class="card-head-between">
+                <div>
+                  <h2 class="card-title">Matriks Slicer Lintas Segmen Interaktif</h2>
+                  <p class="card-desc">
+                    Tabel silang antara kategori nilai (baris) dan kelompok kehadiran (kolom). Klik salah satu sel untuk memfilter seluruh dashboard ke kombinasi segmen tersebut.
+                  </p>
+                </div>
+                <span class="acn-badge acn-badge-outline">16 Segmen</span>
+              </div>
+              <div id="slicer-pivot-container"></div>
+            </article>
+
+            <article class="acn-card">
+              <div class="card-head-between">
+                <div>
+                  <h2 class="card-title">Rumusan Masalah 1 — Audit Kualitas Data &amp; Deteksi Outlier (1,5 &times; IQR)</h2>
+                  <p class="card-desc">
+                    Verifikasi integritas 1.000.000 baris mentah: 0 nilai kosong (missing), 0 duplikasi baris, seluruh angka berada dalam batas domain sah, dan optimasi memori DataFrame hingga 73,5%.
+                  </p>
+                </div>
+                <span class="acn-badge acn-badge-soft">RM 1</span>
+              </div>
+
+              <div class="section-block">
+                <div class="section-subhead">
+                  <h3 class="subcard-heading">1. Ringkasan Boxplot &amp; Sebaran Kuartil</h3>
+                  <p class="card-desc">Kotak menandai 50% data tengah (Q1–Q3), garis hijau menunjukkan Median, dan garis datar menandai batas sebaran wajar (whisker).</p>
+                </div>
+                <div id="boxplot-visual-container" class="grid-2-col"></div>
+              </div>
+
+              <div class="section-block">
+                <div class="section-subhead">
+                  <h3 class="subcard-heading">2. Audit Batas Domain &amp; Titik Ekstrem (1,5 &times; IQR)</h3>
+                  <p class="card-desc">Membandingkan rentang aktual tiap variabel terhadap domain yang diizinkan serta menghitung jumlah data ekstrem statistik.</p>
+                </div>
+                <div id="rm1-outlier-table-container"></div>
+              </div>
+
+              <div class="section-block">
+                <div class="section-subhead">
+                  <h3 class="subcard-heading">3. Kelengkapan Atribut &amp; Tipe Data</h3>
+                  <p class="card-desc">Memastikan tidak ada kolom kosong, string kosong, atau anomali tipe data pada dataset sumber.</p>
+                </div>
+                <div id="rm1-completeness-container"></div>
+              </div>
+            </article>
+
+            <article class="acn-card">
+              <div class="card-head-between">
+                <div>
+                  <h2 class="card-title">Rumusan Masalah 2 — Statistik Deskriptif &amp; Distribusi Kategori Nilai</h2>
+                  <p class="card-desc">
+                    Ukuran pemusatan (Mean, Median), penyebaran (Std Dev, Q1–Q3), serta bentuk sebaran (Skewness &amp; Kurtosis) dari setiap variabel numerik dan profil rata-rata per Grade A–F.
+                  </p>
+                </div>
+                <span class="acn-badge acn-badge-soft">RM 2</span>
+              </div>
+
+              <div class="section-block">
+                <div class="section-subhead">
+                  <h3 class="subcard-heading">1. Ringkasan Statistik Variabel Numerik</h3>
+                  <p class="card-desc">Skewness negatif berarti sebaran condong ke nilai tinggi; Kurtosis menunjukkan ketajaman puncak kurva distribusi.</p>
+                </div>
+                <div id="rm2-desc-table-container"></div>
+              </div>
+
+              <div class="section-block">
+                <div class="section-subhead">
+                  <h3 class="subcard-heading">2. Profil Rata-rata Aktivitas per Kategori Nilai (Grade A–F)</h3>
+                  <p class="card-desc">Memperlihatkan perbedaan jam belajar, kehadiran, dan partisipasi kelas pada masing-masing tingkatan nilai.</p>
+                </div>
+                <div id="rm2-grade-table-container"></div>
+              </div>
+            </article>
+
+            <article class="acn-card">
+              <div class="card-head-between">
+                <div>
+                  <h2 class="card-title">Rumusan Masalah 3 — Uji Korelasi &amp; Heatmap Pearson vs Spearman</h2>
+                  <p class="card-desc">
+                    Mengukur kekuatan dan arah hubungan antar variabel secara linier (Pearson r) dan berbasis peringkat/monotonik (Spearman ρ) pada taraf signifikansi α = 0,05.
+                  </p>
+                </div>
+                <span class="acn-badge acn-badge-soft">RM 3</span>
+              </div>
+
+              <div class="section-block">
+                <div class="section-subhead">
+                  <h3 class="subcard-heading">1. Uji Korelasi Bivariat terhadap Nilai Akhir</h3>
+                  <p class="card-desc">Kolom R² (Koefisien Determinasi) menunjukkan berapa persen perubahan nilai akhir yang dapat dijelaskan oleh variabel aktivitas.</p>
+                </div>
+                <div id="rm3-bivariate-table-container"></div>
+              </div>
+
+              <div class="section-block">
+                <div class="section-subhead">
+                  <h3 class="subcard-heading">2. Matriks Heatmap Korelasi Antar Variabel</h3>
+                  <p class="card-desc">Warna hijau semakin pekat menandakan korelasi positif kuat mendekati +1, sedangkan warna netral menandakan hubungan mendekati nol.</p>
+                </div>
+                <div id="rm3-corr-heatmap-container" class="grid-2-col"></div>
+              </div>
+            </article>
+          </section>
+
+          <!-- VIEW 4 (KHUSUS ROLE ADMIN): LOG AUDIT & AKTIVITAS DARI /api/admin-logs -->
+          <section id="view-admin-logs" class="route-view bento-stack hidden">
+            <div class="admin-subnav-bar">
+              <div class="admin-subnav-pills">
+                <button type="button" class="admin-subtab active" data-route="admin-logs">
+                  Log Audit &amp; Aktivitas
+                </button>
+                <button type="button" class="admin-subtab" data-route="admin-security">
+                  Keamanan &amp; Isolasi API
+                </button>
+              </div>
+              <button id="btn-mobile-logout-1" type="button" class="acn-btn acn-btn-outline acn-btn-sm">
+                <span id="icon-mob-logout-1"></span>
+                <span>Keluar Admin</span>
+              </button>
+            </div>
+
+            <div class="page-intro">
+              <div>
+                <h1 class="page-title">Log Audit &amp; Aktivitas Sistem</h1>
+                <p class="page-desc">
+                  Pantau aktivitas akses API, riwayat login admin, dan permintaan mencurigakan yang diblokir secara langsung dari server. Panel ini hanya terbuka untuk Role Admin.
+                </p>
+              </div>
+              <span class="acn-badge acn-badge-ok">Akses Admin Aktif</span>
+            </div>
+
+            <div class="stats-row-4">
+              <article class="acn-card">
+                <div class="cell-sub">Total Rekaman Log Server</div>
+                <div id="adm-kpi-total" class="stat-big-val">-</div>
+                <div class="cell-sub">Jumlah kejadian tersimpan di brankas audit</div>
+              </article>
+              <article class="acn-card">
+                <div class="cell-sub">Hit API Publik (/api/datamart)</div>
+                <div id="adm-kpi-public-hits" class="stat-big-val">-</div>
+                <div class="cell-sub">Permintaan data analitik Read-Only</div>
+              </article>
+              <article class="acn-card">
+                <div class="cell-sub">Autentikasi (/api/admin-auth)</div>
+                <div id="adm-kpi-auth" class="stat-big-val" style="font-size: 1.15rem">-</div>
+                <div class="cell-sub">Perbandingan login berhasil vs ditolak</div>
+              </article>
+              <article class="acn-card">
+                <div class="cell-sub">Ancaman / Akses Diblokir</div>
+                <div id="adm-kpi-blocked" class="stat-big-val">-</div>
+                <div class="cell-sub">Penolakan 401, 403, 405, &amp; 429 Guard</div>
+              </article>
+            </div>
+
+            <div class="admin-logs-split">
+              <article class="acn-card acn-card-flush">
+                <div class="datatable-toolbar" style="border-bottom: none; padding-bottom: 4px">
+                  <div>
+                    <h2 class="card-title">Riwayat Log Audit Server</h2>
+                    <p class="card-desc">Saring berdasarkan status, kategori keamanan, atau kata kunci untuk menelusuri aktivitas sistem.</p>
+                  </div>
+                </div>
+                <div class="datatable-toolbar">
+                  <div class="admin-filter-group">
+                    <select id="admin-log-status-filter" class="acn-select" aria-label="Filter status log">
+                      <option value="ALL">Semua Status</option>
+                      <option value="OK">Status: OK</option>
+                      <option value="WARN">Status: WARN</option>
+                      <option value="BLOCKED">Status: BLOCKED</option>
+                    </select>
+                    <select id="admin-log-cat-filter" class="acn-select" aria-label="Filter kategori log">
+                      <option value="ALL">Semua Kategori</option>
+                      <option value="AUTH">AUTH</option>
+                      <option value="RBAC">RBAC</option>
+                      <option value="INTEGRITY">INTEGRITY</option>
+                      <option value="PII_GOVERNANCE">PII_GOVERNANCE</option>
+                      <option value="API_ACCESS">API_ACCESS</option>
+                      <option value="API_GUARD">API_GUARD</option>
+                      <option value="SANITIZATION">SANITIZATION</option>
+                      <option value="RATE_LIMIT">RATE_LIMIT</option>
+                      <option value="BRUTE_FORCE_GUARD">BRUTE_FORCE_GUARD</option>
+                      <option value="EXPORT">EXPORT</option>
+                    </select>
+                    <input
+                      id="admin-log-search"
+                      type="search"
+                      class="acn-input"
+                      placeholder="Cari aktor, IP, detail…"
+                    />
+                  </div>
+                  <div class="admin-btn-group">
+                    <button id="btn-refresh-admin-logs" type="button" class="acn-btn acn-btn-outline acn-btn-sm">
+                      <span id="icon-adm-refresh"></span>
+                      <span>Segarkan</span>
+                    </button>
+                    <button id="btn-export-admin-logs" type="button" class="acn-btn acn-btn-primary acn-btn-sm">
+                      <span id="icon-adm-export"></span>
+                      <span>CSV Log</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="table-scroll">
+                  <table class="acn-table mobile-card-table">
+                    <thead>
+                      <tr>
+                        <th>Waktu (UTC)</th>
+                        <th>Aktor &amp; IP Masked</th>
+                        <th>Endpoint</th>
+                        <th>Kategori</th>
+                        <th>Status</th>
+                        <th>Rincian Audit</th>
+                      </tr>
+                    </thead>
+                    <tbody id="admin-logs-tbody"></tbody>
+                  </table>
+                </div>
+
+                <div class="datatable-footer">
+                  <span id="admin-logs-page-info">-</span>
+                  <div id="admin-logs-pager" class="pager-controls"></div>
+                </div>
+              </article>
+
+              <article class="acn-card">
+                <div class="card-head-between">
+                  <div>
+                    <h2 class="card-title">Activity Timeline</h2>
+                    <p class="card-desc">Urutan kejadian terbaru gabungan log server dan pengaman WebCrypto di browser</p>
+                  </div>
+                  <span class="acn-badge acn-badge-ok">Live</span>
+                </div>
+                <div id="admin-activity-timeline" class="tl-list"></div>
+              </article>
+            </div>
+          </section>
+
+          <!-- VIEW 5 (KHUSUS ROLE ADMIN): KEAMANAN & ISOLASI API -->
+          <section id="view-admin-security" class="route-view bento-stack hidden">
+            <div class="admin-subnav-bar">
+              <div class="admin-subnav-pills">
+                <button type="button" class="admin-subtab" data-route="admin-logs">
+                  Log Audit &amp; Aktivitas
+                </button>
+                <button type="button" class="admin-subtab active" data-route="admin-security">
+                  Keamanan &amp; Isolasi API
+                </button>
+              </div>
+              <button id="btn-mobile-logout-2" type="button" class="acn-btn acn-btn-outline acn-btn-sm">
+                <span id="icon-mob-logout-2"></span>
+                <span>Keluar Admin</span>
+              </button>
+            </div>
+
+            <div class="page-intro">
+              <div>
+                <h1 class="page-title">Keamanan Sistem &amp; Isolasi API</h1>
+                <p class="page-desc">
+                  Verifikasi pemisahan endpoint publik vs admin, rantai keutuhan kriptografis SHA-256 dari data mentah hingga browser, dan kepatuhan prinsip CIA Triad.
+                </p>
+              </div>
+              <span class="acn-badge acn-badge-ok">Hardened Mode</span>
+            </div>
+
+            <article class="acn-card">
+              <div class="card-head-between mobile-stack-head">
+                <div>
+                  <h2 class="card-title">Pemisahan Arsitektur Endpoint API &amp; Uji Isolasi RBAC</h2>
+                  <p class="card-desc">
+                    Data analitik publik, autentikasi sesi, dan brankas log audit dipisahkan pada tiga endpoint Serverless berbeda untuk mencegah eskalasi hak akses.
+                  </p>
+                </div>
+                <button id="btn-probe-isolation" type="button" class="acn-btn acn-btn-primary acn-btn-sm">
+                  Uji Simulasi Akses Tanpa Token (401 Probe)
+                </button>
+              </div>
+
+              <div class="grid-3-col">
+                <div class="acn-subcard">
+                  <span class="acn-badge acn-badge-soft mono-xs">GET /api/datamart</span>
+                  <div class="cell-primary">Public Analytics Endpoint</div>
+                  <div class="cell-sub">
+                    Hanya menyajikan OLAP Cube publik yang bebas atribut PII/student_id. Tidak memuat log atau kredensial.
+                  </div>
+                </div>
+                <div class="acn-subcard">
+                  <span class="acn-badge acn-badge-warn mono-xs">POST|GET|DELETE /api/admin-auth</span>
+                  <div class="cell-primary">Dedicated Authentication Endpoint</div>
+                  <div class="cell-sub">
+                    Verifikasi scrypt waktu-konstan, proteksi CSRF &amp; Brute-Force, revokasi token logout, dan HttpOnly Cookie HMAC-SHA256.
+                  </div>
+                </div>
+                <div class="acn-subcard">
+                  <span class="acn-badge acn-badge-ok mono-xs">GET|POST /api/admin-logs</span>
+                  <div class="cell-primary">Isolated Admin Audit Endpoint</div>
+                  <div class="cell-sub">
+                    Wajib melewati verifikasi HttpOnly Cookie Role Admin; menolak akses publik secara otomatis dengan HTTP 401 Unauthorized.
+                  </div>
+                </div>
+              </div>
+
+              <div id="probe-isolation-result" class="acn-subcard mono-xs">
+                Tekan tombol &ldquo;Uji Simulasi Akses Tanpa Token&rdquo; di atas untuk menguji langsung penolakan HTTP 401 pada endpoint log admin.
+              </div>
+            </article>
+
+            <article class="acn-card">
+              <div class="card-head-between mobile-stack-head">
+                <div>
+                  <h2 class="card-title">Rantai Keutuhan Kriptografis SHA-256 (End-to-End)</h2>
+                  <p class="card-desc">
+                    Memastikan berkas data tidak berubah sedikit pun mulai dari dataset mentah, manifest bertanda tangan, disk server, hingga memori browser pengguna.
+                  </p>
+                </div>
+                <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap">
+                  <span id="sec-verify-badge" class="acn-badge acn-badge-ok">-</span>
+                  <button id="btn-full-rescan-sha" type="button" class="acn-btn acn-btn-outline acn-btn-sm">
+                    Pindai Ulang Server &amp; Browser
+                  </button>
+                </div>
+              </div>
+
+              <div class="grid-2-col">
+                <div class="acn-subcard">
+                  <div class="cell-primary" style="font-size: 0.82rem">1. Dataset Mentah (student_performance.csv)</div>
+                  <div class="cell-sub">Sidik jari asli dari 1.000.000 baris sumber sebelum diolah</div>
+                  <div id="sec-raw-sha" class="mono-xs" style="word-break: break-all">-</div>
+                </div>
+                <div class="acn-subcard">
+                  <div class="cell-primary" style="font-size: 0.82rem">2. Manifest Resmi (Expected SHA-256)</div>
+                  <div class="cell-sub">Hash referensi yang tercatat pada manifest integritas</div>
+                  <div id="sec-manifest-sha" class="mono-xs" style="word-break: break-all">-</div>
+                </div>
+                <div class="acn-subcard">
+                  <div class="cell-primary" style="font-size: 0.82rem">3. Verifikasi Browser (WebCrypto SubtleCrypto)</div>
+                  <div class="cell-sub">Hash yang dihitung ulang langsung di memori browser saat ini</div>
+                  <div id="sec-computed-sha" class="mono-xs" style="word-break: break-all">-</div>
+                </div>
+                <div class="acn-subcard">
+                  <div class="cell-primary" style="font-size: 0.82rem">4. Verifikasi Server Disk</div>
+                  <div class="cell-sub">Hash yang diverifikasi langsung oleh fungsi Serverless pada disk</div>
+                  <div id="sec-header-sha" class="mono-xs" style="word-break: break-all">-</div>
+                </div>
+              </div>
+            </article>
+
+            <article class="acn-card">
+              <div>
+                <h2 class="card-title">Kepatuhan Tata Kelola CIA Triad &amp; Hardening Vercel</h2>
+                <p class="card-desc">Ringkasan perlindungan tiga pilar keamanan informasi: kerahasiaan akses, keutuhan data, dan ketersediaan layanan.</p>
+              </div>
+              <div id="sec-cia-grid" class="grid-3-col"></div>
+            </article>
+          </section>
+        </main>
+
+        <!-- FOOTER -->
+        <footer class="acn-footer">
+          <div class="footer-inner">
+            <span>
+              &copy; 2026 <strong>Kelompok 8 — Analitik Big Data</strong> &bull; Departemen Sistem Komputer, Fasilkom UNSRI
+            </span>
+            <span>
+              Ryan Rizki Pratama &bull; Steven Cia &bull; Risky Siburian &bull; Mackenzo Effendi
+            </span>
+          </div>
+        </footer>
+      </div>
+
+      <!-- NAVIGASI BAWAH NATIVE MOBILE (< 768px) -->
+      <nav id="mobile-bottom-nav" class="mobile-bottom-nav" aria-label="Navigasi Cepat Mobile">
+        <button type="button" class="mob-nav-item active" data-mobile-route="overview">
+          <span id="icon-mob-overview" class="mob-nav-icon"></span>
+          <span>Ikhtisar</span>
+        </button>
+        <button type="button" class="mob-nav-item" data-mobile-route="charts">
+          <span id="icon-mob-charts" class="mob-nav-icon"></span>
+          <span>Grafik</span>
+        </button>
+        <button type="button" class="mob-nav-item" data-mobile-route="statistics">
+          <span id="icon-mob-stats" class="mob-nav-icon"></span>
+          <span>Statistik</span>
+        </button>
+        <button id="btn-mobile-open-filter" type="button" class="mob-nav-item">
+          <span class="mob-icon-badge-wrap">
+            <span id="icon-mob-filter" class="mob-nav-icon"></span>
+            <span id="mobile-filter-badge" class="mob-count-dot hidden">0</span>
+          </span>
+          <span>Filter</span>
+        </button>
+        <button type="button" class="mob-nav-item" data-mobile-route="admin-logs">
+          <span id="icon-mob-admin" class="mob-nav-icon"></span>
+          <span>Admin</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- MODAL LOGIN ROLE ADMIN -->
+    <div id="admin-login-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="login-modal-title">
+      <div id="admin-login-backdrop" class="modal-backdrop modal-inner-flex">
+        <div class="login-modal-wrap">
+          <svg class="auth-rings-svg" viewBox="0 0 600 600" fill="none" aria-hidden="true">
+            <circle cx="300" cy="300" r="140" stroke="currentColor" stroke-opacity="0.14" />
+            <circle cx="300" cy="300" r="210" stroke="currentColor" stroke-opacity="0.1" />
+            <circle cx="300" cy="300" r="280" stroke="currentColor" stroke-opacity="0.06" />
+          </svg>
+
+          <div class="acn-card login-card">
+            <div class="card-head-between">
+              <div style="display: flex; align-items: center; gap: 10px">
+                <div class="brand-mark">K8</div>
+                <div>
+                  <h2 id="login-modal-title" class="card-title">Login Admin</h2>
+                  <p class="card-desc">Masuk untuk mengakses log audit dan panel keamanan sistem.</p>
+                </div>
+              </div>
+              <button
+                id="btn-close-login"
+                type="button"
+                class="acn-btn acn-btn-ghost acn-btn-icon"
+                aria-label="Tutup"
+                title="Tutup"
+              >
+                <span id="icon-close-login"></span>
+              </button>
+            </div>
+
+            <div class="h-sep"></div>
+
+            <form id="admin-login-form" class="login-form" novalidate>
+              <div id="login-error-box" class="error-alert hidden" role="alert"></div>
+
+              <div class="form-field">
+                <label for="login-username">Username</label>
+                <input
+                  id="login-username"
+                  type="text"
+                  class="acn-input"
+                  autocomplete="username"
+                  placeholder="Masukkan username"
+                  maxlength="64"
+                  required
+                />
+              </div>
+
+              <div class="form-field">
+                <label for="login-password">Password</label>
+                <div class="pass-input-wrap">
+                  <input
+                    id="login-password"
+                    type="password"
+                    class="acn-input"
+                    autocomplete="current-password"
+                    placeholder="Masukkan password"
+                    maxlength="128"
+                    required
+                  />
+                  <button
+                    id="btn-toggle-password"
+                    type="button"
+                    class="pass-eye-btn"
+                    title="Tampilkan / Sembunyikan Password"
+                    aria-label="Tampilkan atau sembunyikan password"
+                  ></button>
+                </div>
+              </div>
+
+              <div class="login-actions">
+                <button id="btn-submit-login" type="submit" class="acn-btn acn-btn-primary w-full login-submit-btn">
+                  <span id="icon-submit-login"></span>
+                  <span id="label-submit-login">Masuk</span>
+                </button>
+                <button id="btn-continue-viewer" type="button" class="acn-btn acn-btn-ghost w-full">
+                  Lanjut sebagai Viewer
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast-container" class="toast-host" aria-live="polite"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

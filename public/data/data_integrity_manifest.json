@@ -1,0 +1,44 @@
+{
+  "schemaVersion": "2.0.0",
+  "generatedAtUtc": "2026-12-02T15:17:41Z",
+  "rawSourceFile": "student_performance.csv",
+  "rawSourceSha256": "1f592eb3730fec886dd0c8c22783e5cd68e116b1482b663c197f3db98bd57be1",
+  "rawRowCount": 1000000,
+  "securityCompliance": {
+    "confidentiality": "PASS — 0 PII columns, 0 PII content leaks, student_id stripped",
+    "integrity": "PASS — End-to-end SHA-256 cryptographic verification",
+    "availability": "PASS — Pre-aggregated OLAP Cube (<200KB) optimized for Vercel Edge CDN"
+  },
+  "artifacts": {
+    "correlation_analysis.csv": {
+      "sizeBytes": 559,
+      "sizeKB": 0.55,
+      "sha256": "dccb6279b48b9a36f1b1eba3e4619c51ebf2b9122ba53506aef23930d0816337"
+    },
+    "dashboard_datamart.json": {
+      "sizeBytes": 264196,
+      "sizeKB": 258.0,
+      "sha256": "0b5c610b4ca11e0c163d7c10c83dce5f751f95843639dad7230da6d88c6a8612"
+    },
+    "data_quality_audit.csv": {
+      "sizeBytes": 642,
+      "sizeKB": 0.63,
+      "sha256": "3548a483a829dbbd533eea6d6020a69bdf8438e8033fbf4f7fb1729bef14ea6f"
+    },
+    "descriptive_statistics.csv": {
+      "sizeBytes": 508,
+      "sizeKB": 0.5,
+      "sha256": "ef9a6efcde47df280eb39ad0c10d2595207bb1790046a94d623d6b782605634a"
+    },
+    "grade_distribution.csv": {
+      "sizeBytes": 388,
+      "sizeKB": 0.38,
+      "sha256": "dd5f582b4b94c32d3d72eb38dba9176151dc11d2bdb93aa9f40696e0ad7c7660"
+    },
+    "student_performance_bi_summary.csv": {
+      "sizeBytes": 27402,
+      "sizeKB": 26.76,
+      "sha256": "40528e4b789306c31669d5f6c38696d452e172b319ac8fc2429e22f90a38c888"
+    }
+  }
+}

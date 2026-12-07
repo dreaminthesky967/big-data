@@ -1,0 +1,8 @@
+student_performance.csv
+*.ipynb
+export_datamart.py
+curated_zone/
+__pycache__/
+.ipynb_checkpoints/
+.env
+.env.*

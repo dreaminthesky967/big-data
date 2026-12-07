@@ -1,0 +1,25 @@
+# Dependencies & Build Artifacts
+node_modules/
+dist/
+.vercel/
+
+# Environment Secrets & Credentials (CONFIDENTIALITY)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Raw Big Data Source (28 MB - kept local / Google Drive Raw Zone)
+student_performance.csv
+curated_zone/student_performance_curated_clean.csv
+curated_zone/*.zip
+
+# Python & Notebook Caches
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# OS & Editor
+.DS_Store
+Thumbs.db

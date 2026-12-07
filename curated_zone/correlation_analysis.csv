@@ -1,0 +1,4 @@
+column,variable,pearsonR,rSquaredPct,pearsonP,spearmanRho,spearmanP,significant,interpretation,olsSlope,olsIntercept
+weekly_self_study_hours,Waktu Belajar Mandiri (Jam/Minggu),0.8122,65.97,< 0.0001,0.845,< 0.0001,True,Sangat Kuat (Positif),1.8169,56.978
+attendance_percentage,Persentase Kehadiran (%),-0.001,0.0,0.3107,-0.0003,0.7403,False,Sangat Lemah / Mendekati Nol (Tidak Berkorelasi),-0.0017,84.4245
+class_participation,Partisipasi di Kelas (0-10),0.0007,0.0,0.4943,0.0008,0.4148,False,Sangat Lemah / Mendekati Nol (Tidak Berkorelasi),0.0054,84.2516
