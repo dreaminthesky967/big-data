@@ -77,7 +77,3 @@ npm run build    # Pemeriksaan tipe ketat TypeScript + bundel produksi ke dist/
 npm run preview  # Menjalankan pratinjau hasil build produksi secara lokal
 ```
 
-### 3. Deploy ke Vercel
-1. Hubungkan repositori ke **Vercel** (`vercel.com/new`) atau jalankan `npx vercel --prod`.
-2. Buka **Project Settings → Environment Variables** di Vercel, lalu masukkan `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `ADMIN_DISPLAY_NAME`, dan `ADMIN_HMAC_SECRET` untuk lingkungan *Production* (dan *Preview* bila perlu).
-3. Klik **Deploy** / **Redeploy** agar seluruh endpoint Serverless aktif dengan konfigurasi keamanan penuh.
