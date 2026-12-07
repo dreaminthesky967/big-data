@@ -1764,6 +1764,10 @@ html.dark .subcard-ok {
     box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.06);
   }
 
+  .mobile-bottom-nav.mobile-nav-4col {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
   .mob-nav-item {
     border: none;
     background: transparent;

@@ -62,18 +62,18 @@
             </div>
           </div>
 
-          <div>
+          <div id="sidebar-admin-group" class="hidden">
             <div class="sidebar-group-label">Administrasi (Role Admin)</div>
             <div class="sidebar-menu">
               <button type="button" class="nav-item-btn" data-route="admin-logs">
                 <span id="icon-nav-logs" class="nav-icon"></span>
                 <span class="nav-label">Log Audit &amp; Aktivitas</span>
-                <span class="nav-badge admin-lock-badge">Terkunci</span>
+                <span class="nav-badge admin-lock-badge nav-badge-ok">Aktif</span>
               </button>
               <button type="button" class="nav-item-btn" data-route="admin-security">
                 <span id="icon-nav-security" class="nav-icon"></span>
                 <span class="nav-label">Keamanan &amp; Isolasi API</span>
-                <span class="nav-badge admin-lock-badge">Terkunci</span>
+                <span class="nav-badge admin-lock-badge nav-badge-ok">Aktif</span>
               </button>
             </div>
           </div>
@@ -972,7 +972,7 @@
       </div>
 
       <!-- NAVIGASI BAWAH NATIVE MOBILE (< 768px) -->
-      <nav id="mobile-bottom-nav" class="mobile-bottom-nav" aria-label="Navigasi Cepat Mobile">
+      <nav id="mobile-bottom-nav" class="mobile-bottom-nav mobile-nav-4col" aria-label="Navigasi Cepat Mobile">
         <button type="button" class="mob-nav-item active" data-mobile-route="overview">
           <span id="icon-mob-overview" class="mob-nav-icon"></span>
           <span>Ikhtisar</span>
@@ -992,7 +992,7 @@
           </span>
           <span>Filter</span>
         </button>
-        <button type="button" class="mob-nav-item" data-mobile-route="admin-logs">
+        <button id="mob-nav-admin-btn" type="button" class="mob-nav-item hidden" data-mobile-route="admin-logs">
           <span id="icon-mob-admin" class="mob-nav-icon"></span>
           <span>Admin</span>
         </button>

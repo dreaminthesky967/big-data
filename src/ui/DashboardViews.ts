@@ -1171,9 +1171,17 @@ export class DashboardController {
       sidebarRoleIcon.appendChild(LucideIconFactory.create(isAdmin ? "logOut" : "logIn", 15));
     }
 
+    SafeDom.byId("sidebar-admin-group").classList.toggle("hidden", !isAdmin);
     SafeDom.byId("menu-item-login-admin").classList.toggle("hidden", isAdmin);
     SafeDom.byId("menu-item-open-logs").classList.toggle("hidden", !isAdmin);
     SafeDom.byId("menu-item-logout-admin").classList.toggle("hidden", !isAdmin);
+
+    const mobAdminBtn = document.getElementById("mob-nav-admin-btn");
+    const mobNav = document.getElementById("mobile-bottom-nav");
+    if (mobAdminBtn && mobNav) {
+      mobAdminBtn.classList.toggle("hidden", !isAdmin);
+      mobNav.classList.toggle("mobile-nav-4col", !isAdmin);
+    }
 
     document.querySelectorAll<HTMLElement>(".admin-lock-badge").forEach((b) => {
       b.textContent = isAdmin ? "Aktif" : "Terkunci";
